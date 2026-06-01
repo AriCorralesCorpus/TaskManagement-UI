@@ -1,0 +1,108 @@
+<div class="kanban-wrapper">
+  <h1 class="main-title">Tablero Kanban - Gestión de Tareas</h1>
+
+  <div class="toolbar">
+
+    <button
+      class="add-button"
+      (click)="openModal()">
+
+      Agregar nueva tarea
+
+    </button>
+
+  </div>
+
+  <div class="kanban-container" cdkDropListGroup>
+    <div class="column">
+      <div class="column-header todo">
+        <mat-icon>assignment</mat-icon>
+        <h2>Pendientes</h2>
+      </div>
+
+      <div
+        cdkDropList
+        #todoList="cdkDropList"
+        [cdkDropListData]="todo"
+        [cdkDropListConnectedTo]="[doneList]"
+        class="list-container"
+        (cdkDropListDropped)="drop($event)">
+       
+        @for (item of todo; track item.id) {
+          <mat-card cdkDrag class="task-card">
+            <mat-card-header>
+              <mat-card-title>{{item.title}}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{item.description}}</p>
+            </mat-card-content>
+            <div class="card-footer">
+              <small>Creado: {{item.createdAt | date:'shortDate'}}</small>
+            </div>
+            <div class="custom-placeholder" *cdkDragPlaceholder></div>
+          </mat-card>
+        } @empty {
+          <div class="empty-label">No hay tareas pendientes</div>
+        }
+      </div>
+    </div>
+
+    <div class="column">
+      <div class="column-header done">
+        <mat-icon>check_circle</mat-icon>
+        <h2>Completadas</h2>
+      </div>
+
+      <div
+        cdkDropList
+        #doneList="cdkDropList"
+        [cdkDropListData]="done"
+        [cdkDropListConnectedTo]="[todoList]"
+        class="list-container"
+        (cdkDropListDropped)="drop($event)">
+       
+        @for (item of done; track item.id) {
+          <mat-card cdkDrag class="task-card completed">
+            <mat-card-header>
+              <mat-card-title>{{item.title}}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{item.description}}</p>
+            </mat-card-content>
+          </mat-card>
+        } @empty {
+          <div class="empty-label">Arrastra aquí para completar</div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if(showModal){
+<div class="modal-backdrop">
+  <div class="modal">
+    <h2>Nueva tarea</h2>
+    <input type="text" placeholder="Título" [(ngModel)]="title">
+
+    <textarea placeholder="Descripción" [(ngModel)]="description"> </textarea>
+    @if(successMessage){
+      <div class="success-message">
+        {{successMessage}}
+      </div>
+    }
+    @if(errorMessage){
+      <div class="error-message">
+        {{errorMessage}}
+      </div>
+    }
+    <div class="modal-buttons">
+      <button class="save-button" (click)="createTask()" [disabled]="isSaving">
+        {{ isSaving ? 'Guardando...' : 'Agregar' }}
+      </button>
+      <button class="cancel-button" (click)="closeModal()">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+}
